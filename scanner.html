@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<div id="reader"></div>
+<p id="info">Arahkan kamera ke label…</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const info = document.getElementById('info');
+const scanner = new Html5Qrcode('reader');
+let done = false;
+scanner.start({facingMode:'environment'}, {fps:10}, code => {
+  if (done) return;
+  done = true;
+  if (!window.opener) { info.textContent = 'Kode: ' + code + ' (gagal kirim ke aplikasi)'; return; }
+  window.opener.postMessage({type:'SCAN', code}, '*');
+  window.close();
+}).catch(e => info.textContent = 'Kamera gagal: ' + e);
+</script>
