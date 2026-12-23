@@ -1,18 +1,340 @@
 <!DOCTYPE html>
+<html lang="id">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<div id="reader"></div>
-<p id="info">Arahkan kamera ke label…</p>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>Smart Barcode Scanner</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0b1220;
+    color: #ffffff;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 100%;
+    max-width: 520px;
+    min-height: 100vh;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    background: #183349;
+    color: #55d6be;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand-sub {
+    font-size: 11px;
+    color: #8295aa;
+    margin-top: 4px;
+}
+
+.live {
+    font-size: 10px;
+    color: #55d6be;
+    background: #15352f;
+    border: 1px solid #24584d;
+    border-radius: 30px;
+    padding: 7px 11px;
+    letter-spacing: 1px;
+}
+
+.camera-card {
+    background: #172438;
+    padding: 12px;
+    border-radius: 22px;
+    border: 1px solid #26384f;
+}
+
+.camera-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 5px 13px;
+}
+
+.camera-title span:first-child {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.camera-title span:last-child {
+    font-size: 11px;
+    color: #8da2b9;
+}
+
+#reader {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #080f1b;
+    min-height: 260px;
+}
+
+#reader video {
+    object-fit: cover !important;
+    border-radius: 15px;
+}
+
+#reader img {
+    display: none;
+}
+
+#reader__scan_region {
+    min-height: 260px;
+}
+
+#reader__dashboard {
+    display: none !important;
+}
+
+#reader__status_span {
+    display: none;
+}
+
+.hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: #c0cfdf;
+    font-size: 12px;
+    padding: 16px 5px 5px;
+}
+
+.scan-icon {
+    color: #55d6be;
+    font-size: 17px;
+}
+
+.status-card {
+    background: #172438;
+    border: 1px solid #26384f;
+    padding: 17px;
+    border-radius: 17px;
+}
+
+.status-label {
+    color: #8295aa;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.status-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #55d6be;
+    box-shadow: 0 0 12px #55d6be;
+    animation: pulse 1.5s infinite;
+}
+
+.status-desc {
+    font-size: 11px;
+    color: #8da2b9;
+    margin-top: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    margin-top: auto;
+    text-align: center;
+    color: #647990;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 12px;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+@media (max-width: 380px) {
+    .app {
+        padding: 16px 12px;
+        gap: 17px;
+    }
+
+    #reader, #reader__scan_region {
+        min-height: 230px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+        <div class="brand">
+            <div class="logo">⌗</div>
+            <div>
+                <div class="brand-title">SMART SCANNER</div>
+                <div class="brand-sub">Barcode & QR Reader</div>
+            </div>
+        </div>
+
+        <div class="live">● LIVE</div>
+    </div>
+
+    <div class="camera-card">
+        <div class="camera-title">
+            <span>Camera Scanner</span>
+            <span>Rear Camera</span>
+        </div>
+
+        <div id="reader"></div>
+
+        <div class="hint">
+            <span class="scan-icon">⌖</span>
+            <span>Arahkan kamera ke barcode atau QR Code</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-label">STATUS PEMINDAIAN</div>
+
+        <div class="status-main">
+            <span class="dot" id="statusDot"></span>
+            <span id="info">Mengaktifkan kamera...</span>
+        </div>
+
+        <div class="status-desc" id="description">
+            Posisikan barcode di tengah kamera.
+            Pastikan pencahayaan cukup agar hasil scan optimal.
+        </div>
+    </div>
+
+    <div class="footer">
+        POWERED BY HTML5 QR CODE
+    </div>
+
+</div>
+
 <script>
 const info = document.getElementById('info');
+const description = document.getElementById('description');
+const statusDot = document.getElementById('statusDot');
+
 const scanner = new Html5Qrcode('reader');
+
 let done = false;
-scanner.start({facingMode:'environment'}, {fps:10}, code => {
-  if (done) return;
-  done = true;
-  if (!window.opener) { info.textContent = 'Kode: ' + code + ' (gagal kirim ke aplikasi)'; return; }
-  window.opener.postMessage({type:'SCAN', code}, '*');
-  window.close();
-}).catch(e => info.textContent = 'Kamera gagal: ' + e);
+
+function setStatus(title, desc, color) {
+    info.textContent = title;
+    description.textContent = desc;
+    statusDot.style.background = color;
+    statusDot.style.boxShadow = '0 0 12px ' + color;
+}
+
+scanner.start(
+    { facingMode: 'environment' },
+    {
+        fps: 15,
+        qrbox: function(width, height) {
+            return {
+                width: Math.floor(width * 0.85),
+                height: Math.floor(height * 0.45)
+            };
+        },
+        aspectRatio: 1.0,
+        disableFlip: false
+    },
+    code => {
+        if (done) return;
+
+        done = true;
+
+        setStatus(
+            'Barcode berhasil dibaca!',
+            'Mengirim hasil scan ke aplikasi...',
+            '#55d6be'
+        );
+
+        if (!window.opener) {
+            setStatus(
+                'Gagal mengirim hasil',
+                'Kode: ' + code,
+                '#f59e0b'
+            );
+            return;
+        }
+
+        window.opener.postMessage({
+            type: 'SCAN',
+            code: code
+        }, '*');
+
+        setTimeout(() => {
+            window.close();
+        }, 300);
+    }
+).then(() => {
+    setStatus(
+        'Scanner siap digunakan',
+        'Posisikan barcode di tengah kamera dan jaga agar gambar tetap fokus.',
+        '#55d6be'
+    );
+}).catch(error => {
+    setStatus(
+        'Kamera gagal diaktifkan',
+        String(error),
+        '#ef6464'
+    );
+});
 </script>
+
+</body>
+</html>
