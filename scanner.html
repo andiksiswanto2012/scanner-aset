@@ -283,12 +283,14 @@ scanner.start(
     { facingMode: 'environment' },
     {
         fps: 15,
-        qrbox: function(width, height) {
-            return {
-                width: Math.floor(width * 0.85),
-                height: Math.floor(height * 0.45)
-            };
-        },
+    qrbox: function(width, height) {
+        const size = Math.floor(Math.min(width, height) * 0.85);
+    
+        return {
+            width: size,
+            height: size
+        };
+    },
         aspectRatio: 1.0,
         disableFlip: false
     },
